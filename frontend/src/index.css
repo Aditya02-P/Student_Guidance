@@ -1,0 +1,390 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Design Tokens */
+:root {
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-primary-light: #3b82f6;
+  --color-secondary: #f1f5f9;
+  --color-accent: #6366f1;
+  --color-accent-light: #818cf8;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-dark: #0f172a;
+  --color-dark-light: #1e293b;
+  --gradient-primary: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+  --gradient-dark: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  --gradient-accent: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Utility Classes */
+@layer components {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-xl border border-white/20;
+  }
+
+  .glass-card-dark {
+    @apply bg-slate-900/80 backdrop-blur-xl border border-white/10;
+  }
+
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-bg {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-bg-dark {
+    background: var(--gradient-dark);
+  }
+
+  .hover-lift {
+    @apply transition-all duration-200;
+  }
+
+  .hover-lift:hover {
+    @apply -translate-y-1 shadow-xl;
+  }
+
+  /* Button Base Styles */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold text-sm rounded-xl border-none cursor-pointer transition-all duration-200;
+  }
+
+  .btn-primary {
+    background: var(--gradient-primary);
+    @apply text-white;
+  }
+
+  .btn-primary:hover {
+    @apply -translate-y-0.5;
+    box-shadow: 0 10px 20px -10px rgba(37, 99, 235, 0.5);
+  }
+
+  .btn-secondary {
+    @apply bg-slate-100 text-slate-900;
+  }
+
+  .btn-secondary:hover {
+    @apply bg-slate-200;
+  }
+
+  .btn-outline {
+    @apply bg-transparent border-2 border-blue-600 text-blue-600;
+  }
+
+  .btn-outline:hover {
+    @apply bg-blue-600 text-white;
+  }
+
+  /* Card Styles */
+  .card {
+    @apply bg-white rounded-2xl p-6 shadow-md border border-slate-200 transition-all duration-200;
+  }
+
+  .card:hover {
+    @apply shadow-lg;
+  }
+
+  /* Badge Styles */
+  .badge {
+    @apply inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-full;
+  }
+
+  .badge-success {
+    @apply bg-emerald-100 text-emerald-700;
+  }
+
+  .badge-error {
+    @apply bg-red-100 text-red-700;
+  }
+
+  .badge-primary {
+    @apply bg-blue-100 text-blue-700;
+  }
+
+  /* Sidebar Styles */
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 font-medium transition-all duration-200 no-underline;
+  }
+
+  .sidebar-link:hover {
+    @apply bg-slate-100 text-slate-900;
+  }
+
+  .sidebar-link.active {
+    background: var(--gradient-primary);
+    @apply text-white;
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    @apply h-2 bg-slate-200 rounded-full overflow-hidden;
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full transition-all duration-500;
+    background: var(--gradient-primary);
+  }
+
+  /* Circular Progress */
+  .circular-progress {
+    @apply relative;
+  }
+
+  .circular-progress svg {
+    transform: rotate(-90deg);
+  }
+
+  .circular-progress-bg {
+    fill: none;
+    @apply stroke-slate-200;
+    stroke-width: 8;
+  }
+
+  .circular-progress-fill {
+    fill: none;
+    stroke: url(#gradient);
+    stroke-width: 8;
+    stroke-linecap: round;
+    @apply transition-all duration-500;
+  }
+
+  .circular-progress-text {
+    @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl font-bold text-slate-900;
+  }
+
+  /* Tag Input */
+  .tag {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium;
+  }
+
+  .tag button {
+    @apply flex items-center justify-center bg-transparent border-none cursor-pointer text-blue-700 opacity-70;
+  }
+
+  .tag button:hover {
+    @apply opacity-100;
+  }
+}
+
+/* Skeleton Loading Animation */
+.skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Roadmap Timeline */
+.roadmap-timeline {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.roadmap-step {
+  display: flex;
+  gap: 16px;
+  position: relative;
+}
+
+/* Connector line between steps */
+.roadmap-connector {
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: -4px;
+  width: 2px;
+  background: linear-gradient(to bottom, #2563eb, #6366f1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.roadmap-connector-arrow {
+  width: 14px;
+  height: 14px;
+  color: #6366f1;
+  transform: translateY(8px);
+}
+
+/* Step number circle */
+.roadmap-step-number {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #475569;
+  background: #f1f5f9;
+  border: 2px solid #e2e8f0;
+  z-index: 1;
+}
+
+.roadmap-step-start {
+  background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.4);
+}
+
+.roadmap-step-goal {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.4);
+}
+
+/* Step content card */
+.roadmap-step-content {
+  flex: 1;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06);
+  transition: box-shadow 0.2s;
+}
+
+.roadmap-step-content:hover {
+  box-shadow: 0 4px 12px -2px rgb(0 0 0 / 0.1);
+}
+
+/* Badges */
+.roadmap-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.roadmap-badge-start {
+  background: linear-gradient(135deg, #2563eb, #6366f1);
+  color: white;
+}
+
+.roadmap-badge-goal {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+}
+
+.roadmap-step-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.roadmap-step-desc {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.roadmap-step-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.roadmap-step-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6366f1;
+}
+
+.roadmap-step-resources {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.roadmap-resource-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+}
+
+/* Form Input Focus States */
+input:focus,
+textarea:focus,
+select:focus {
+  @apply outline-none ring-2 ring-blue-500/20 border-blue-500;
+}
