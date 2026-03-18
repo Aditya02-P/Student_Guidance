@@ -17,6 +17,7 @@ class User(db.Model):
     # Relationships
     profile = db.relationship('Profile', backref='user', uselist=False, cascade='all, delete-orphan')
     notes = db.relationship('Note', backref='user', lazy=True, cascade='all, delete-orphan')
+    projects = db.relationship('Project', backref='user', lazy=True, cascade='all, delete-orphan')
     
     def to_dict(self):
         return {
@@ -67,6 +68,49 @@ class Profile(db.Model):
             'github_link': self.github_link,
             'linkedin_link': self.linkedin_link,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+
+
+class Project(db.Model):
+    """User project portfolio entries."""
+    __tablename__ = 'project'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    name = db.Column(db.String(200), nullable=False)
+    problem_statement = db.Column(db.Text)
+    description = db.Column(db.Text)
+    tech_stack = db.Column(db.Text)          # JSON list of strings
+    github_link = db.Column(db.String(300))
+    live_demo_link = db.Column(db.String(300))
+    status = db.Column(db.String(50), default='Completed')  # Completed | In Progress | Idea
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def get_tech_stack_list(self):
+        if self.tech_stack:
+            try:
+                return json.loads(self.tech_stack)
+            except:
+                return []
+        return []
+
+    def set_tech_stack_list(self, stack):
+        self.tech_stack = json.dumps(stack) if stack else '[]'
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'name': self.name,
+            'problem_statement': self.problem_statement,
+            'description': self.description,
+            'tech_stack': self.get_tech_stack_list(),
+            'github_link': self.github_link,
+            'live_demo_link': self.live_demo_link,
+            'status': self.status,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None,
         }
 
 

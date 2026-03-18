@@ -26,12 +26,14 @@ def create_app():
     from routes.notes import notes_bp
     from routes.ai import ai_bp
     from routes.resume import resume_bp
+    from routes.projects import projects_bp
     
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(profile_bp, url_prefix='/api/profile')
     app.register_blueprint(notes_bp, url_prefix='/api/notes')
     app.register_blueprint(ai_bp, url_prefix='/api/ai')
     app.register_blueprint(resume_bp, url_prefix='/api/resume')
+    app.register_blueprint(projects_bp, url_prefix='/api/projects')
     
     # Create database tables
     with app.app_context():
