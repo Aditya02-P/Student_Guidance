@@ -4,16 +4,17 @@ import DashboardLayout from '../components/Layout/DashboardLayout';
 import Card from '../components/UI/Card';
 import Button from '../components/UI/Button';
 import { Textarea } from '../components/UI/Input';
-import { CircularProgress } from '../components/UI/ProgressBar';
 import {
     FileText,
     Upload,
-    CheckCircle2,
-    XCircle,
     Sparkles,
     AlertCircle,
-    ArrowRight,
-    Lightbulb
+    BrainCircuit,
+    Code2,
+    TrendingUp,
+    Lightbulb,
+    CheckCircle2,
+    XCircle,
 } from 'lucide-react';
 
 export default function ResumeAnalyzer() {
@@ -23,16 +24,13 @@ export default function ResumeAnalyzer() {
 
     const handleAnalyze = async () => {
         if (!resumeText.trim()) return;
-
         setLoading(true);
         try {
             const response = await resumeAPI.analyze(resumeText);
             setResult(response.data);
         } catch (error) {
             console.error('Failed to analyze resume:', error);
-            if (error.response?.data?.error) {
-                setResult({ error: error.response.data.error });
-            }
+            setResult({ error: error.response?.data?.error || 'An unexpected error occurred.' });
         } finally {
             setLoading(false);
         }
@@ -47,17 +45,23 @@ export default function ResumeAnalyzer() {
         }
     };
 
-    const getScoreColor = (score) => {
-        if (score >= 80) return 'text-emerald-600';
-        if (score >= 50) return 'text-amber-600';
-        return 'text-red-600';
+    // Colour helpers for the confidence bars
+    const getBarColor = (index) => {
+        if (index === 0) return 'bg-emerald-500';
+        if (index === 1) return 'bg-sky-500';
+        return 'bg-violet-500';
     };
 
-    const getScoreLabel = (score) => {
-        if (score >= 80) return 'Excellent';
-        if (score >= 60) return 'Good';
-        if (score >= 40) return 'Needs Improvement';
-        return 'Low Match';
+    const getBadgeStyle = (index) => {
+        if (index === 0) return 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+        if (index === 1) return 'bg-sky-100 text-sky-800 border border-sky-300';
+        return 'bg-violet-100 text-violet-800 border border-violet-300';
+    };
+
+    const getMedalLabel = (index) => {
+        if (index === 0) return '🥇 Best Match';
+        if (index === 1) return '🥈 2nd Match';
+        return '🥉 3rd Match';
     };
 
     return (
@@ -67,21 +71,24 @@ export default function ResumeAnalyzer() {
                 <div className="mb-6">
                     <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
-                            <FileText className="w-5 h-5 text-white" />
+                            <BrainCircuit className="w-5 h-5 text-white" />
                         </div>
-                        Resume Analyzer
+                        ML Resume Role Predictor
                     </h1>
                     <p className="text-slate-600 mt-2">
-                        Paste your resume text to see how well it matches your profile skills.
+                        Paste your resume — our ML model will predict which tech roles your skills are best suited for.
                     </p>
                 </div>
 
                 <div className="grid lg:grid-cols-2 gap-6">
-                    {/* Input Section */}
+                    {/* ── Input Section ── */}
                     <Card>
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <h3 className="font-semibold text-slate-900">Resume Content</h3>
+                                <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                                    <FileText className="w-4 h-4 text-slate-500" />
+                                    Resume Content
+                                </h3>
                                 <Button variant="ghost" size="sm" onClick={handlePaste}>
                                     <Upload className="w-4 h-4" />
                                     Paste from Clipboard
@@ -89,22 +96,7 @@ export default function ResumeAnalyzer() {
                             </div>
 
                             <Textarea
-                                placeholder="Paste your resume text here...
-
-Example:
-John Doe
-Full Stack Developer
-
-Skills:
-- JavaScript, React, Node.js
-- Python, Django
-- PostgreSQL, MongoDB
-- AWS, Docker
-
-Experience:
-- Built web applications using React and Node.js
-- Developed REST APIs with Python Flask
-..."
+                                placeholder={`Paste your resume text here...\n\nExample:\nJohn Doe — Full Stack Developer\n\nSkills:\n- JavaScript, React, Node.js, HTML, CSS\n- Python, Flask, REST API\n- PostgreSQL, MongoDB\n- AWS, Docker\n\nExperience:\n- Built web applications using React and Node.js\n- Developed REST APIs with Python Flask\n...`}
                                 value={resumeText}
                                 onChange={(e) => setResumeText(e.target.value)}
                                 rows={16}
@@ -118,44 +110,83 @@ Experience:
                                 className="w-full"
                             >
                                 <Sparkles className="w-4 h-4" />
-                                Analyze Resume
+                                Predict My Role
                             </Button>
                         </div>
                     </Card>
 
-                    {/* Results Section */}
-                    <div className="space-y-6">
+                    {/* ── Results Section ── */}
+                    <div className="space-y-5">
+
+                        {/* Error state */}
                         {result?.error ? (
+                            <Card>
+                                <div className="flex items-start gap-3 text-red-700 bg-red-50 p-4 rounded-xl">
+                                    <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                                    <p className="font-medium">{result.error}</p>
+                                </div>
+                            </Card>
+                        ) : result?.warning ? (
+                            /* Warning: not enough skills detected */
                             <Card>
                                 <div className="flex items-start gap-3 text-amber-700 bg-amber-50 p-4 rounded-xl">
                                     <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                                     <div>
-                                        <p className="font-medium">{result.error}</p>
-                                        <a href="/profile" className="text-amber-800 underline text-sm mt-1 inline-flex items-center gap-1">
-                                            Go to Profile <ArrowRight className="w-3 h-3" />
-                                        </a>
+                                        <p className="font-medium">Insufficient Skills Detected</p>
+                                        <p className="text-sm mt-1">{result.warning}</p>
+                                        {result.extracted_skills?.length > 0 && (
+                                            <p className="text-xs mt-2 text-amber-600">
+                                                Found: {result.extracted_skills.join(', ')}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             </Card>
                         ) : result ? (
                             <>
-                                {/* Score Card */}
-                                <Card className="text-center">
-                                    <CircularProgress value={result.score} size={140} strokeWidth={10} />
-                                    <h3 className={`text-2xl font-bold mt-4 ${getScoreColor(result.score)}`}>
-                                        {getScoreLabel(result.score)}
+                                {/* ── Top Role Predictions ── */}
+                                <Card>
+                                    <h3 className="font-semibold text-slate-900 flex items-center gap-2 mb-4">
+                                        <TrendingUp className="w-4 h-4 text-emerald-600" />
+                                        Top Predicted Roles
                                     </h3>
-                                    <p className="text-slate-600 mt-1">
-                                        {result.matched?.length || 0} of {result.total_skills || 0} skills matched
-                                    </p>
+                                    <div className="space-y-4">
+                                        {result.top_roles.map((item, index) => (
+                                            <div key={index}>
+                                                <div className="flex items-center justify-between mb-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${getBadgeStyle(index)}`}>
+                                                            {getMedalLabel(index)}
+                                                        </span>
+                                                        <span className="text-sm font-semibold text-slate-800">
+                                                            {item.role}
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-sm font-bold text-slate-700">
+                                                        {item.confidence}%
+                                                    </span>
+                                                </div>
+                                                {/* Confidence bar */}
+                                                <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                                                    <div
+                                                        className={`h-full rounded-full transition-all duration-700 ${getBarColor(index)}`}
+                                                        style={{ width: `${item.confidence}%` }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </Card>
 
-                                {/* Matched Skills */}
-                                {result.matched?.length > 0 && (
-                                    <Card title="Matched Keywords" icon={CheckCircle2}>
+                                {/* ── Extracted Skills ── */}
+                                {result.extracted_skills?.length > 0 && (
+                                    <Card title="Skills Detected in Resume" icon={Code2}>
                                         <div className="flex flex-wrap gap-2">
-                                            {result.matched.map((skill, i) => (
-                                                <span key={i} className="badge badge-success flex items-center gap-1">
+                                            {result.extracted_skills.map((skill, i) => (
+                                                <span
+                                                    key={i}
+                                                    className="badge badge-success flex items-center gap-1"
+                                                >
                                                     <CheckCircle2 className="w-3 h-3" />
                                                     {skill}
                                                 </span>
@@ -164,42 +195,39 @@ Experience:
                                     </Card>
                                 )}
 
-                                {/* Missing Skills */}
-                                {result.missing?.length > 0 && (
-                                    <Card title="Missing Keywords" icon={XCircle}>
-                                        <div className="flex flex-wrap gap-2">
-                                            {result.missing.map((skill, i) => (
-                                                <span key={i} className="badge badge-error flex items-center gap-1">
+                                {/* ── Skill Gaps / Suggestions ── */}
+                                {result.skill_gaps?.length > 0 && (
+                                    <Card title="Skill Gaps to Improve Your Fit" icon={Lightbulb}>
+                                        <p className="text-xs text-slate-500 mb-3">
+                                            To strengthen your profile for the top predicted role, consider adding:
+                                        </p>
+                                        <div className="flex flex-wrap gap-2 mb-3">
+                                            {result.skill_gaps.map((skill, i) => (
+                                                <span
+                                                    key={i}
+                                                    className="badge badge-error flex items-center gap-1"
+                                                >
                                                     <XCircle className="w-3 h-3" />
                                                     {skill}
                                                 </span>
                                             ))}
                                         </div>
-                                    </Card>
-                                )}
-
-                                {/* Suggestions */}
-                                {result.suggestions?.length > 0 && (
-                                    <Card title="Suggestions" icon={Lightbulb}>
-                                        <ul className="space-y-2">
-                                            {result.suggestions.map((suggestion, i) => (
-                                                <li key={i} className="flex items-start gap-2 text-slate-700">
-                                                    <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                                                    {suggestion}
-                                                </li>
-                                            ))}
-                                        </ul>
+                                        <p className="text-xs text-slate-400 flex items-start gap-1">
+                                            <Lightbulb className="w-3 h-3 mt-0.5 text-amber-400 flex-shrink-0" />
+                                            Use the Learning Path feature to build these skills step-by-step.
+                                        </p>
                                     </Card>
                                 )}
                             </>
                         ) : (
+                            /* Empty state */
                             <Card className="h-full flex flex-col items-center justify-center text-center p-8">
                                 <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
-                                    <FileText className="w-10 h-10 text-slate-400" />
+                                    <BrainCircuit className="w-10 h-10 text-slate-400" />
                                 </div>
-                                <h3 className="text-xl font-semibold text-slate-900 mb-2">No Analysis Yet</h3>
+                                <h3 className="text-xl font-semibold text-slate-900 mb-2">No Prediction Yet</h3>
                                 <p className="text-slate-600 max-w-xs">
-                                    Paste your resume text on the left and click "Analyze Resume" to see how well it matches your skills.
+                                    Paste your resume on the left and click <strong>"Predict My Role"</strong> to see which tech careers your skills align with.
                                 </p>
                             </Card>
                         )}
