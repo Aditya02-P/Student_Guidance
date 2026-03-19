@@ -70,4 +70,12 @@ export const resumeAPI = {
     analyze: (resumeText) => api.post('/resume/analyze', { resume_text: resumeText }),
 };
 
+// Projects API
+export const projectsAPI = {
+    getAll: () => api.get('/projects'),
+    create: (data) => api.post('/projects', data),
+    update: (id, data) => api.put(`/projects/${id}`, data),
+    remove: (id) => api.delete(`/projects/${id}`),
+};
+
 export default api;

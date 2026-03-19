@@ -9,18 +9,20 @@ import {
     LogOut,
     Sparkles,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    FolderOpen
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
 const menuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { path: '/profile', icon: User, label: 'Profile' },
-    { path: '/roadmap', icon: Map, label: 'Career Roadmap' },
-    { path: '/trends', icon: TrendingUp, label: 'Job Trends' },
-    { path: '/resume', icon: FileText, label: 'Resume Analyzer' },
-    { path: '/notes', icon: StickyNote, label: 'My Notes' },
+    { path: '/profile',   icon: User,            label: 'Profile' },
+    { path: '/projects',  icon: FolderOpen,      label: 'My Projects' },
+    { path: '/roadmap',   icon: Map,             label: 'Career Roadmap' },
+    { path: '/trends',    icon: TrendingUp,      label: 'Job Trends' },
+    { path: '/resume',    icon: FileText,        label: 'Resume Analyzer' },
+    { path: '/notes',     icon: StickyNote,      label: 'My Notes' },
 ];
 
 export default function Sidebar() {

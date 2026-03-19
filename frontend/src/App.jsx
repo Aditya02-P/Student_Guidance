@@ -11,6 +11,7 @@ import CareerRoadmap from './pages/CareerRoadmap';
 import JobTrends from './pages/JobTrends';
 import ResumeAnalyzer from './pages/ResumeAnalyzer';
 import Notes from './pages/Notes';
+import Projects from './pages/Projects';
 
 function App() {
     return (
@@ -50,6 +51,11 @@ function App() {
                     <Route path="/notes" element={
                         <ProtectedRoute>
                             <Notes />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/projects" element={
+                        <ProtectedRoute>
+                            <Projects />
                         </ProtectedRoute>
                     } />
 
